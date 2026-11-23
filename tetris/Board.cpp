@@ -19,7 +19,7 @@ void Board::showBoard() const {
             if (cell == 0) cout << "  ";
             else if (cell == 2) cout << "P ";
             else if (cell == 3) cout << "R ";
-            else cout << " ¡á";
+            else cout << " ï¿½ï¿½";
         }
         cout << '\n';
     }
@@ -42,7 +42,7 @@ void Board::setBlock(const char shape[4][4], int x, int y) {
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
             if (shape[i][j] != 0 && y + i >= 0)
-                total_block[y + i][x + j] = 1;
+                setCell(x + j, y + i, CellType::Crop);
 }
 
 int Board::checkFullLine() {
@@ -63,11 +63,16 @@ int Board::checkFullLine() {
     return lines;
 }
 
-int Board::getCell(int x, int y) const {
-    if (x < 0 || x >= width || y < 0 || y >= height) return 1;
-    return total_block[y][x];
+CellType Board::getCell(int x, int y) const {
+    if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) return CellType::Wall;
+    switch (total_block[y][x]) {
+        case 1: return CellType::Wall;
+        case 2: return CellType::Crop;
+        case 3: return CellType::Stone;
+        default: return CellType::Empty;
+    }
 }
-void Board::setCell(int x, int y, int value) {
-    if (x > 0 && x < width - 1 && y >= 0 && y < height - 1 && value >= 0 && value <= 3)
-        total_block[y][x] = (char)value;
+void Board::setCell(int x, int y, CellType value) {
+    if (x > 0 && x < WIDTH - 1 && y >= 0 && y < HEIGHT - 1)
+        total_block[y][x] = static_cast<char>(value);
 }
